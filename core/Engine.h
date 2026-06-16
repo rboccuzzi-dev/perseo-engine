@@ -4,23 +4,28 @@
 
 #ifndef INC_2D_ENGINE_ENGINE_H
 #define INC_2D_ENGINE_ENGINE_H
-#include "SDL3/SDL_render.h"
-#include "SDL3/SDL_video.h"
 
+#include <SDL3/SDL.h>
+#include "Game.h"
+#include "Input.h"
 
 class Engine {
 public:
-    bool init();
+    bool init(const char* title = "2D Engine", int w = 800, int h = 600);
     void run();
     void shutdown();
 
 private:
-    bool running;
+    bool running = false;
 
-    SDL_Window* window;
-    SDL_Renderer* renderer;
+    SDL_Window*   window   = nullptr;
+    SDL_Renderer* renderer = nullptr;
 
+    Game  game;
+    Input input;
+
+    int screenW = 800;
+    int screenH = 600;
 };
-
 
 #endif //INC_2D_ENGINE_ENGINE_H

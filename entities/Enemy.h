@@ -5,13 +5,18 @@
 #ifndef INC_2D_ENGINE_ENEMY_H
 #define INC_2D_ENGINE_ENEMY_H
 
-class Entity {
-    public:
-    float x;
-    float y;
+#include "Entity.h"
 
-    virtual void update(float dt);
-    virtual void render();
+class Enemy : public Entity {
+public:
+    float speed = 80.0f;
+
+    // Target position to chase (usually the player)
+    float targetX = 0.0f;
+    float targetY = 0.0f;
+
+    void update(float dt) override;
+    void render(SDL_Renderer* renderer) override;
 };
 
 #endif //INC_2D_ENGINE_ENEMY_H

@@ -5,4 +5,29 @@
 #ifndef INC_2D_ENGINE_ENTITY_H
 #define INC_2D_ENGINE_ENTITY_H
 
+#include <SDL3/SDL.h>
+
+class Entity {
+public:
+    float x = 0.0f;
+    float y = 0.0f;
+    float w = 32.0f;
+    float h = 32.0f;
+
+    // Frame velocity — set by subclass each update, read by collision resolution
+    float vx = 0.0f;
+    float vy = 0.0f;
+
+    bool active = true;
+
+    virtual void update(float dt) = 0;
+    virtual void render(SDL_Renderer* renderer) = 0;
+
+    virtual ~Entity() = default;
+
+    SDL_FRect getRect() const {
+        return { x, y, w, h };
+    }
+};
+
 #endif //INC_2D_ENGINE_ENTITY_H

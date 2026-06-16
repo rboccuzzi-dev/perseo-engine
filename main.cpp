@@ -1,4 +1,13 @@
+#include "core/Engine.h"
 
+int main(int argc, char* argv[]) {
+    Engine engine;
 
-int main() {
+    if (!engine.init("2D Engine", 800, 600)) {
+        return 1;
+    }
+
+    engine.run();
+    engine.shutdown();
+    return 0;
 }
