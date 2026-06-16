@@ -6,7 +6,6 @@
 #include <cmath>
 
 void Player::setInput(float inputX, float inputY) {
-    // Normalize diagonal movement so it isn't faster
     float len = std::sqrt(inputX * inputX + inputY * inputY);
     if (len > 0.0f) {
         vx = (inputX / len) * speed;
@@ -18,13 +17,15 @@ void Player::setInput(float inputX, float inputY) {
 }
 
 void Player::update(float dt) {
-    // Movement is applied by Game::resolveMapCollision (axis-separated).
-    // Nothing to do here beyond what setInput already set.
+    // Movement applied by Game::resolveMapCollision (axis-separated).
     (void)dt;
 }
 
-void Player::render(SDL_Renderer* renderer) {
-    SDL_SetRenderDrawColor(renderer, 50, 180, 255, 255);
-    SDL_FRect rect = getRect();
-    SDL_RenderFillRect(renderer, &rect);
+void Player::render(Renderer& renderer) {
+    if (texture) {
+        renderer.drawTexture(texture, x, y, w, h);
+    } else {
+        // Debug fallback: solid blue rect
+        renderer.drawRect(x, y, w, h, 50, 180, 255);
+    }
 }

@@ -4,18 +4,18 @@
 
 #include "Game.h"
 
-void Game::init(int screenW, int screenH) {
-    // Map: 30 columns × 20 rows, 32px tiles → 960×640 world
+void Game::init(int screenW, int screenH, Renderer& renderer) {
     tileMap.loadDefault(30, 20);
 
-    // Player starts in the center of the map
     player.x = (tileMap.width  * tileMap.tileSize) * 0.5f - player.w * 0.5f;
     player.y = (tileMap.height * tileMap.tileSize) * 0.5f - player.h * 0.5f;
+
+    // Load sprites — falls back to colored rect if file not found (see Entity::render)
+    player.setTexture(renderer.textures.load(renderer.sdl(), "assets/player.bmp"));
 
     camera.screenWidth  = screenW;
     camera.screenHeight = screenH;
 
-    // Spawn a couple of test enemies in the corners (inset from walls)
     spawnEnemy(64.0f,  64.0f);
     spawnEnemy(864.0f, 64.0f);
     spawnEnemy(64.0f,  544.0f);
@@ -43,37 +43,23 @@ void Game::update(float dt, const Input& input) {
     }
 
     // --- Camera follows player center ---
-    float cx = player.x + player.w * 0.5f;
-    float cy = player.y + player.h * 0.5f;
-    camera.follow(cx, cy, dt);
-    camera.clamp(tileMap.width * tileMap.tileSize, tileMap.height * tileMap.tileSize);
+    camera.follow(player.x + player.w * 0.5f,
+                  player.y + player.h * 0.5f, dt);
+    camera.clamp(tileMap.width  * tileMap.tileSize,
+                 tileMap.height * tileMap.tileSize);
 }
 
-void Game::render(SDL_Renderer* renderer) {
-    tileMap.render(renderer, camera.x, camera.y);
+void Game::render(Renderer& renderer) {
+    // Tell the renderer where the camera is — all world-space draws are auto-offset.
+    renderer.setCameraOffset(camera.x, camera.y);
 
-    // Render enemies
+    tileMap.render(renderer);
+
     for (auto& enemy : enemies) {
-        // Offset to screen space manually (renderer doesn't know about the camera)
-        float origX = enemy->x;
-        float origY = enemy->y;
-        enemy->x = camera.toScreenX(origX);
-        enemy->y = camera.toScreenY(origY);
         enemy->render(renderer);
-        enemy->x = origX;
-        enemy->y = origY;
     }
 
-    // Render player
-    {
-        float origX = player.x;
-        float origY = player.y;
-        player.x = camera.toScreenX(origX);
-        player.y = camera.toScreenY(origY);
-        player.render(renderer);
-        player.x = origX;
-        player.y = origY;
-    }
+    player.render(renderer);
 }
 
 void Game::spawnEnemy(float x, float y) {
@@ -83,20 +69,16 @@ void Game::spawnEnemy(float x, float y) {
     enemies.push_back(std::move(e));
 }
 
-// Axis-separated collision: move X, check, revert if stuck, then same for Y.
-// This lets the entity slide along walls instead of getting ejected.
 void Game::resolveMapCollision(Entity& entity, float dt) {
-    // --- X axis ---
     entity.x += entity.vx * dt;
     if (tileMap.collides(entity.getRect())) {
-        entity.x -= entity.vx * dt;  // revert
+        entity.x -= entity.vx * dt;
         entity.vx = 0.0f;
     }
 
-    // --- Y axis ---
     entity.y += entity.vy * dt;
     if (tileMap.collides(entity.getRect())) {
-        entity.y -= entity.vy * dt;  // revert
+        entity.y -= entity.vy * dt;
         entity.vy = 0.0f;
     }
 }

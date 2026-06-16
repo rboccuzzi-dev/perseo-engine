@@ -13,13 +13,15 @@
 #include "../entities/Enemy.h"
 #include "../world/TileMap.h"
 #include "../world/Camera.h"
-#include "../core/Input.h"
+#include "../graphics/Renderer.h"
+#include "Input.h"
 
 class Game {
 public:
-    void init(int screenW, int screenH);
+    // Renderer passed so Game can load textures during init.
+    void init(int screenW, int screenH, Renderer& renderer);
     void update(float dt, const Input& input);
-    void render(SDL_Renderer* renderer);
+    void render(Renderer& renderer);
 
 private:
     Player player;

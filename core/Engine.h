@@ -6,6 +6,7 @@
 #define INC_2D_ENGINE_ENGINE_H
 
 #include <SDL3/SDL.h>
+#include "../graphics/Renderer.h"
 #include "Game.h"
 #include "Input.h"
 
@@ -19,10 +20,11 @@ private:
     bool running = false;
 
     SDL_Window*   window   = nullptr;
-    SDL_Renderer* renderer = nullptr;
+    SDL_Renderer* sdlRenderer = nullptr;
 
-    Game  game;
-    Input input;
+    Renderer renderer;  // engine-owned, shared with Game
+    Game     game;
+    Input    input;
 
     int screenW = 800;
     int screenH = 600;

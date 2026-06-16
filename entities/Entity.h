@@ -6,6 +6,7 @@
 #define INC_2D_ENGINE_ENTITY_H
 
 #include <SDL3/SDL.h>
+#include "../graphics/Renderer.h"
 
 class Entity {
 public:
@@ -21,7 +22,9 @@ public:
     bool active = true;
 
     virtual void update(float dt) = 0;
-    virtual void render(SDL_Renderer* renderer) = 0;
+
+    // Render receives the engine Renderer — work in world space, camera is handled.
+    virtual void render(Renderer& renderer) = 0;
 
     virtual ~Entity() = default;
 

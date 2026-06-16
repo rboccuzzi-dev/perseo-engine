@@ -21,29 +21,21 @@ void TileMap::loadDefault(int cols, int rows) {
     }
 }
 
-void TileMap::render(SDL_Renderer* renderer, float camX, float camY) const {
+void TileMap::render(Renderer& renderer) const {
     for (int row = 0; row < height; ++row) {
         for (int col = 0; col < width; ++col) {
             const Tile& t = tiles[row * width + col];
-
-            SDL_FRect rect {
-                col * tileSize - camX,
-                row * tileSize - camY,
-                static_cast<float>(tileSize),
-                static_cast<float>(tileSize)
-            };
+            float wx = static_cast<float>(col * tileSize);
+            float wy = static_cast<float>(row * tileSize);
+            float ts = static_cast<float>(tileSize);
 
             if (t.solid) {
-                SDL_SetRenderDrawColor(renderer, 80, 80, 80, 255);
-                SDL_RenderFillRect(renderer, &rect);
+                renderer.drawRect(wx, wy, ts, ts, 80, 80, 80);
             } else {
-                SDL_SetRenderDrawColor(renderer, 40, 40, 40, 255);
-                SDL_RenderFillRect(renderer, &rect);
+                renderer.drawRect(wx, wy, ts, ts, 40, 40, 40);
             }
-
-            // Grid lines for debugging
-            SDL_SetRenderDrawColor(renderer, 30, 30, 30, 255);
-            SDL_RenderRect(renderer, &rect);
+            // Grid lines
+            renderer.drawRectOutline(wx, wy, ts, ts, 30, 30, 30);
         }
     }
 }

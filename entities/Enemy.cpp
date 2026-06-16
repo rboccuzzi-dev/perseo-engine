@@ -20,8 +20,11 @@ void Enemy::update(float dt) {
     (void)dt;
 }
 
-void Enemy::render(SDL_Renderer* renderer) {
-    SDL_SetRenderDrawColor(renderer, 220, 50, 50, 255);
-    SDL_FRect rect = getRect();
-    SDL_RenderFillRect(renderer, &rect);
+void Enemy::render(Renderer& renderer) {
+    if (texture) {
+        renderer.drawTexture(texture, x, y, w, h);
+    } else {
+        // Debug fallback: solid red rect
+        renderer.drawRect(x, y, w, h, 220, 50, 50);
+    }
 }

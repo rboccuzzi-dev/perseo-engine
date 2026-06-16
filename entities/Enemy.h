@@ -11,12 +11,16 @@ class Enemy : public Entity {
 public:
     float speed = 80.0f;
 
-    // Target position to chase (usually the player)
     float targetX = 0.0f;
     float targetY = 0.0f;
 
     void update(float dt) override;
-    void render(SDL_Renderer* renderer) override;
+    void render(Renderer& renderer) override;
+
+    void setTexture(SDL_Texture* tex) { texture = tex; }
+
+private:
+    SDL_Texture* texture = nullptr;
 };
 
 #endif //INC_2D_ENGINE_ENEMY_H
